@@ -1,0 +1,303 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  WORKER
+  CUSTOMER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  WORKER_ASSIGNED
+  WORKER_EN_ROUTE
+  WORKER_ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+  DISPUTED
+}
+
+enum VehicleType {
+  SEDAN
+  SUV
+  HATCHBACK
+  TRUCK
+  VAN
+  MOTORCYCLE
+  OTHER
+}
+
+enum PhotoType {
+  BEFORE
+  AFTER
+}
+
+enum AssignmentMode {
+  AUTO
+  MANUAL
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  phone         String        @unique
+  passwordHash  String
+  role          UserRole      @default(CUSTOMER)
+  isVerified    Boolean       @default(false)
+  isActive      Boolean       @default(true)
+  profile       Profile?
+  worker        Worker?
+  refreshTokens RefreshToken[]
+  bookings      Booking[]     @relation("CustomerBookings")
+  vehicles      Vehicle[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@map("users")
+}
+
+model Profile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName String
+  lastName  String
+  avatarUrl String?
+  address   String?
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("profiles")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("refresh_tokens")
+}
+
+model Worker {
+  id             String          @id @default(uuid())
+  userId         String          @unique
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId     String          @unique
+  isAvailable    Boolean         @default(true)
+  currentLat     Float?
+  currentLng     Float?
+  lastLocationAt DateTime?
+  skills         String?
+  rating         Float           @default(5.0)
+  totalJobs      Int             @default(0)
+  bookings       Booking[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@map("workers")
+}
+
+model ServicePackage {
+  id          String        @id @default(uuid())
+  name        String
+  description String        @db.Text
+  basePrice   Decimal       @db.Decimal(10, 2)
+  duration    Int
+  vehicleTypes String       @db.Text
+  isActive    Boolean       @default(true)
+  bookings    Booking[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("service_packages")
+}
+
+model Vehicle {
+  id          String      @id @default(uuid())
+  customerId  String
+  customer    User        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  make        String
+  model       String
+  year        Int
+  color       String
+  plateNumber String
+  vehicleType VehicleType
+  bookings    Booking[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("vehicles")
+}
+
+model Booking {
+  id               String            @id @default(uuid())
+  bookingNumber    String            @unique
+  customerId       String
+  customer         User              @relation("CustomerBookings", fields: [customerId], references: [id])
+  workerId         String?
+  worker           Worker?           @relation(fields: [workerId], references: [id])
+  serviceId        String
+  service          ServicePackage    @relation(fields: [serviceId], references: [id])
+  vehicleId        String
+  vehicle          Vehicle           @relation(fields: [vehicleId], references: [id])
+  status           BookingStatus     @default(PENDING)
+  assignmentMode   AssignmentMode    @default(AUTO)
+  scheduledAt      DateTime
+  arrivedAt        DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  serviceAddress   String
+  serviceLat       Float
+  serviceLng       Float
+  totalAmount      Decimal           @db.Decimal(10, 2)
+  paymentId        String?
+  notes            String?
+  photos           ServicePhoto[]
+  statusHistory    BookingStatusHistory[]
+  payment          Payment?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@map("bookings")
+}
+
+model BookingStatusHistory {
+  id         String        @id @default(uuid())
+  bookingId  String
+  booking    Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  status     BookingStatus
+  changedBy  String?
+  notes      String?
+  createdAt  DateTime      @default(now())
+
+  @@map("booking_status_history")
+}
+
+model Payment {
+  id                  String        @id @default(uuid())
+  bookingId           String        @unique
+  booking             Booking       @relation(fields: [bookingId], references: [id])
+  customerId          String
+  stripePaymentIntentId String?     @unique
+  stripeChargeId      String?
+  razorpayOrderId     String?
+  razorpayPaymentId   String?
+  amount              Decimal       @db.Decimal(10, 2)
+  currency            String        @default("USD")
+  status              PaymentStatus @default(PENDING)
+  paymentMethod       String?
+  receiptUrl          String?
+  refundId            String?
+  refundAmount        Decimal?      @db.Decimal(10, 2)
+  refundReason        String?
+  metadata            String?       @db.Text
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@map("payments")
+}
+
+model ServicePhoto {
+  id           String    @id @default(uuid())
+  bookingId    String
+  booking      Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  workerId     String
+  type         PhotoType
+  s3Key        String
+  cdnUrl       String
+  thumbnailUrl String?
+  takenAt      DateTime
+  uploadedAt   DateTime  @default(now())
+
+  @@map("service_photos")
+}
+
+model ServiceHistory {
+  id               String   @id @default(uuid())
+  bookingId        String   @unique
+  customerId       String
+  workerId         String?
+  serviceId        String
+  vehicleId        String
+  customerSnapshot String   @db.Text
+  vehicleSnapshot  String   @db.Text
+  workerSnapshot   String?  @db.Text
+  serviceSnapshot  String   @db.Text
+  paymentSnapshot  String?  @db.Text
+  beforePhotos     String?  @db.Text
+  afterPhotos      String?  @db.Text
+  finalStatus      String
+  completedAt      DateTime?
+  createdAt        DateTime @default(now())
+
+  @@map("service_history")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String
+  userRole   String
+  action     String
+  entityType String
+  entityId   String
+  oldValue   String?  @db.Text
+  newValue   String?  @db.Text
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+model NotificationLog {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  channel   String
+  title     String
+  body      String
+  status    String   @default("sent")
+  error     String?  @db.Text
+  metadata  String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@map("notification_logs")
+}
+
+model LocationLog {
+  id        String   @id @default(uuid())
+  workerId  String
+  latitude  Float
+  longitude Float
+  heading   Float?
+  speed     Float?
+  accuracy  Float?
+  createdAt DateTime @default(now())
+
+  @@index([workerId, createdAt])
+  @@map("location_logs")
+}
