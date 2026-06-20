@@ -16,7 +16,7 @@ export default function RegistrationPopup() {
       if (Date.now() - dismissedAt < sevenDays) return;
     }
 
-    const timer = setTimeout(() => setShow(true), 3000);
+    const timer = setTimeout(() => setShow(true), 5000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -32,31 +32,30 @@ export default function RegistrationPopup() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[9998] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9998] bg-black/40 flex items-center justify-center p-4"
           onClick={dismiss}
         >
           <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            className="bg-white rounded-2xl p-8 max-w-md w-full relative"
+            exit={{ scale: 0.95, opacity: 0 }}
+            className="bg-white dark:bg-gray-900 rounded-xl p-6 max-w-sm w-full relative shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <button onClick={dismiss} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
-              <X className="w-5 h-5" />
+            <button onClick={dismiss} className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+              <X className="w-4 h-4" />
             </button>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-cyan/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">🚗</span>
-              </div>
-              <h3 className="text-2xl font-bold text-navy mb-2">Get Your Car Washed at Your Doorstep!</h3>
-              <p className="text-gray-500 mb-6">Sign up in 30 seconds and enjoy professional car wash services wherever you are.</p>
-              <div className="flex flex-col gap-3">
-                <Link href="/register" className="btn-primary w-full" onClick={dismiss}>
-                  Register Now
+            <div>
+              <h3 className="text-lg font-bold text-navy dark:text-white mb-1.5">New to CarWash Pro?</h3>
+              <p className="text-gray-500 dark:text-gray-400 text-sm mb-5 leading-relaxed">
+                Sign up to book your first wash. It takes about 30 seconds.
+              </p>
+              <div className="flex flex-col gap-2">
+                <Link href="/register" className="btn-primary w-full text-center text-sm" onClick={dismiss}>
+                  Sign Up Free
                 </Link>
-                <button onClick={dismiss} className="text-gray-400 hover:text-gray-600 text-sm">
-                  Maybe Later
+                <button onClick={dismiss} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-xs">
+                  Maybe later
                 </button>
               </div>
             </div>

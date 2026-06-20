@@ -130,17 +130,18 @@ export default function VehiclesPage() {
         ) : (
           <div className="space-y-4">
             {vehicles.map((vehicle) => (
-              <div key={vehicle.id} className="card flex items-center justify-between group">
-                <div className="flex items-center gap-4 min-w-0">
-                  <span className="text-4xl shrink-0">{VEHICLE_ICONS[vehicle.vehicleType] || '🚗'}</span>
+                <div key={vehicle.id} className="card-hover flex items-center justify-between group">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 bg-navy dark:bg-gray-700 rounded-lg flex items-center justify-center shrink-0">
+                    <Car className="w-5 h-5 text-white" />
+                  </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-navy dark:text-white text-lg truncate">{vehicle.year} {vehicle.make} {vehicle.model}</p>
-                    <p className="text-gray-500 dark:text-gray-400">{vehicle.color} · {vehicle.plateNumber}</p>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 bg-gray-100 dark:bg-gray-800 rounded-full text-xs text-gray-600 dark:text-gray-300 font-medium">{vehicle.vehicleType}</span>
+                    <p className="font-medium text-navy dark:text-white text-sm truncate">{vehicle.year} {vehicle.make} {vehicle.model}</p>
+                    <p className="text-xs text-gray-400">{vehicle.color} · {vehicle.plateNumber}</p>
                   </div>
                 </div>
-                <button onClick={() => handleDelete(vehicle.id)} className="text-gray-400 hover:text-error transition-colors p-2 opacity-0 group-hover:opacity-100 shrink-0 ml-4">
-                  <Trash2 className="w-5 h-5" />
+                <button onClick={() => handleDelete(vehicle.id)} className="text-gray-400 hover:text-error transition-colors p-1.5 opacity-0 group-hover:opacity-100 shrink-0 ml-3">
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}

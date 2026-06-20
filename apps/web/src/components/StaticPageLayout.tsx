@@ -1,0 +1,59 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import { cmsApi, StaticPage } from '@/lib/cms';
+
+interface Props {
+  slug: string;
+}
+
+export default function StaticPageLayout({ slug }: Props) {
+  const [page, setPage] = useState<StaticPage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    cmsApi.getPage(slug)
+      .then((data) => {
+        if (!data) router.push('/');
+        else setPage(data);
+      })
+      .catch(() => router.push('/'))
+      .finally(() => setLoading(false));
+  }, [slug, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen">
+        <Navbar />
+        <div className="max-w-3xl mx-auto px-4 py-20">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/3" />
+            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full" />
+            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-5/6" />
+            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-2/3" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!page) return null;
+
+  return (
+    <div className="min-h-screen">
+      <Navbar />
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <h1 className="text-3xl sm:text-4xl font-bold text-navy dark:text-white mb-8">{page.title}</h1>
+        <div
+          className="prose prose-gray dark:prose-invert max-w-none prose-headings:text-navy dark:prose-headings:text-white prose-p:text-gray-600 dark:prose-p:text-gray-400 prose-a:text-cyan hover:prose-a:text-cyan/80"
+          dangerouslySetInnerHTML={{ __html: page.content }}
+        />
+      </article>
+      <Footer />
+    </div>
+  );
+}

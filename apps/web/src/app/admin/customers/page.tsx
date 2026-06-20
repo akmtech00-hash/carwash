@@ -75,7 +75,7 @@ export default function AdminCustomersPage() {
                   <tr key={c.id} className="border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
+                        <div className="w-9 h-9 bg-navy dark:bg-gray-700 rounded-full flex items-center justify-center text-white font-semibold text-xs shrink-0">
                           {c.profile?.firstName?.[0]}{c.profile?.lastName?.[0]}
                         </div>
                         <span className="font-medium text-navy dark:text-white">{c.profile?.firstName} {c.profile?.lastName}</span>
@@ -110,7 +110,7 @@ export default function AdminCustomersPage() {
             {customers.map((c: any) => (
               <Link key={c.id} href={`/admin/customers/${c.id}`} className="block card p-4 hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+                  <div className="w-10 h-10 bg-navy dark:bg-gray-700 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0">
                     {c.profile?.firstName?.[0]}{c.profile?.lastName?.[0]}
                   </div>
                   <div className="min-w-0 flex-1">

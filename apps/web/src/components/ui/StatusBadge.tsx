@@ -24,12 +24,21 @@ const STATUS_LABELS: Record<string, string> = {
   REFUNDED: 'Refunded',
 };
 
+const ACTIVE_STATUSES = ['PENDING', 'CONFIRMED', 'WORKER_ASSIGNED', 'WORKER_EN_ROUTE', 'WORKER_ARRIVED', 'IN_PROGRESS'];
+
 export default function StatusBadge({ status }: { status: string }) {
-  const styleClass = STATUS_STYLES[status] || 'bg-gray-100 text-gray-800';
+  const styleClass = STATUS_STYLES[status] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-300';
   const label = STATUS_LABELS[status] || status.replace(/_/g, ' ');
+  const isActive = ACTIVE_STATUSES.includes(status);
 
   return (
-    <span className={`badge ${styleClass}`}>
+    <span className={`badge ${styleClass} gap-1.5`}>
+      {isActive && (
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-40" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-current" />
+        </span>
+      )}
       {label}
     </span>
   );

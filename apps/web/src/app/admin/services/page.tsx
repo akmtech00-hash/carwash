@@ -113,7 +113,7 @@ export default function AdminServicesPage() {
             ) : (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-cyan to-blue-500 rounded-xl flex items-center justify-center text-white shrink-0">
+                  <div className="w-12 h-12 bg-navy dark:bg-gray-700 rounded-xl flex items-center justify-center text-white shrink-0">
                     <Package className="w-6 h-6" />
                   </div>
                   <div>

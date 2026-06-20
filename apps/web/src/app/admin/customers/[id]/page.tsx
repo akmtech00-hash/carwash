@@ -36,7 +36,7 @@ export default function CustomerDetailPage() {
       </Link>
 
       <div className="flex items-start gap-4 mb-6">
-        <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shrink-0">
+        <div className="w-14 h-14 bg-navy dark:bg-gray-700 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0">
           {customer.profile?.firstName?.[0]}{customer.profile?.lastName?.[0]}
         </div>
         <div>
@@ -75,8 +75,10 @@ export default function CustomerDetailPage() {
           <h3 className="font-bold text-navy dark:text-white mb-3 flex items-center gap-2"><Car className="w-4 h-4 text-cyan" /> Vehicles</h3>
           <div className="space-y-2">
             {customer.vehicles.map((v: any) => (
-              <div key={v.id} className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50">
-                <span className="text-2xl">{v.vehicleType === 'SUV' ? '🚙' : v.vehicleType === 'TRUCK' ? '🛻' : '🚗'}</span>
+              <div key={v.id} className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-800/40">
+                <div className="w-8 h-8 bg-navy dark:bg-gray-700 rounded-lg flex items-center justify-center shrink-0">
+                  <Car className="w-4 h-4 text-white" />
+                </div>
                 <div>
                   <p className="font-medium text-navy dark:text-white text-sm">{v.year} {v.make} {v.model}</p>
                   <p className="text-xs text-gray-400">{v.color} · {v.plateNumber} · {v.vehicleType}</p>

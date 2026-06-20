@@ -54,7 +54,7 @@ export default function WorkerDetailPage() {
 
       <div className="flex items-start justify-between mb-6">
         <div className="flex items-start gap-4">
-          <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center text-white font-bold text-2xl shrink-0">
+          <div className="w-14 h-14 bg-navy dark:bg-gray-700 rounded-xl flex items-center justify-center text-white font-bold text-lg shrink-0">
             {worker.user?.profile?.firstName?.[0]}{worker.user?.profile?.lastName?.[0]}
           </div>
           <div>

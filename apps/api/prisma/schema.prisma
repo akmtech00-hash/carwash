@@ -301,3 +301,162 @@ model LocationLog {
   @@index([workerId, createdAt])
   @@map("location_logs")
 }
+
+// ─── CMS Models ───────────────────────────────────────────────
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String   @db.Text
+  group     String   @default("general")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+model LandingHero {
+  id              String @id @default(uuid())
+  headline        String @db.Text
+  subtitle        String @db.Text
+  ctaPrimaryLabel String @default("Book a Wash")
+  ctaPrimaryHref  String @default("/register")
+  ctaSecondaryLabel String @default("See Pricing")
+  ctaSecondaryHref  String @default("/services")
+  trustItems      String @db.Text @default("[]")
+  stats           String @db.Text @default("[]")
+  updatedAt       DateTime @updatedAt
+
+  @@map("landing_hero")
+}
+
+model LandingFeature {
+  id        String @id @default(uuid())
+  icon      String @default("Clock")
+  title     String
+  desc      String @db.Text
+  sortOrder Int    @default(0)
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("landing_features")
+}
+
+model LandingStep {
+  id        String @id @default(uuid())
+  num       String
+  title     String
+  desc      String @db.Text
+  sortOrder Int    @default(0)
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("landing_steps")
+}
+
+model Testimonial {
+  id        String @id @default(uuid())
+  name      String
+  role      String
+  text      String @db.Text
+  rating    Int    @default(5)
+  avatar    String
+  sortOrder Int    @default(0)
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("testimonials")
+}
+
+model LandingCta {
+  id        String @id @default(uuid())
+  headline  String
+  subtitle  String @db.Text
+  ctaLabel  String @default("Get Started")
+  ctaHref   String @default("/register")
+  updatedAt DateTime @updatedAt
+
+  @@map("landing_cta")
+}
+
+model FooterSection {
+  id        String       @id @default(uuid())
+  title     String
+  sortOrder Int          @default(0)
+  links     FooterLink[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@map("footer_sections")
+}
+
+model FooterLink {
+  id        String        @id @default(uuid())
+  sectionId String
+  section   FooterSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  label     String
+  href      String
+  sortOrder Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@map("footer_links")
+}
+
+model StaticPage {
+  id              String @id @default(uuid())
+  slug            String @unique
+  title           String
+  content         String @db.Text
+  metaDescription String?
+  isPublished     Boolean @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("static_pages")
+}
+
+model BlogCategory {
+  id        String      @id @default(uuid())
+  name      String
+  slug      String      @unique
+  posts     BlogPost[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@map("blog_categories")
+}
+
+model BlogPost {
+  id          String        @id @default(uuid())
+  title       String
+  slug        String        @unique
+  excerpt     String?       @db.Text
+  content     String        @db.Text
+  categoryId  String?
+  category    BlogCategory? @relation(fields: [categoryId], references: [id])
+  authorId    String?
+  coverImageUrl String?
+  isPublished Boolean       @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("blog_posts")
+}
+
+model FAQItem {
+  id        String @id @default(uuid())
+  question  String
+  answer    String @db.Text
+  category  String @default("general")
+  sortOrder Int    @default(0)
+  isActive  Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("faq_items")
+}

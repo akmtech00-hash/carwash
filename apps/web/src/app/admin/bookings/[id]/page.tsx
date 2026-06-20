@@ -112,7 +112,7 @@ export default function BookingDetailPage() {
           <div className="card">
             <h3 className="font-bold text-navy dark:text-white mb-3 flex items-center gap-2"><User className="w-4 h-4 text-cyan" /> Customer</h3>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-cyan to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+              <div className="w-10 h-10 bg-navy dark:bg-gray-700 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0">
                 {booking.customer?.profile?.firstName?.[0]}{booking.customer?.profile?.lastName?.[0]}
               </div>
               <div>
@@ -128,7 +128,7 @@ export default function BookingDetailPage() {
             <h3 className="font-bold text-navy dark:text-white mb-3">Assigned Worker</h3>
             {booking.worker ? (
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+                <div className="w-10 h-10 bg-navy dark:bg-gray-700 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0">
                   {booking.worker.user?.profile?.firstName?.[0]}{booking.worker.user?.profile?.lastName?.[0]}
                 </div>
                 <div>

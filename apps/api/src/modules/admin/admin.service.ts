@@ -51,11 +51,11 @@ export class AdminService {
         return { name: day.label, bookings: count };
       })),
       this.prisma.$queryRaw`
-        SELECT u.first_name as firstName, u.last_name as lastName, w.rating, w.total_jobs as totalJobs,
+        SELECT u.firstName as firstName, u.lastName as lastName, w.rating, w.totalJobs as totalJobs,
           COUNT(b.id) as completedJobs
         FROM workers w
-        JOIN users u ON w.user_id = u.id
-        LEFT JOIN bookings b ON b.worker_id = w.id AND b.status = 'COMPLETED'
+        JOIN users u ON w.userId = u.id
+        LEFT JOIN bookings b ON b.workerId = w.id AND b.status = 'COMPLETED'
         GROUP BY w.id
         ORDER BY completedJobs DESC
         LIMIT 5
@@ -364,15 +364,15 @@ export class AdminService {
     const [revenue, byService, byWorker] = await Promise.all([
       this.prisma.payment.aggregate({ where: { status: 'SUCCEEDED', createdAt: { gte: start, lte: end } }, _sum: { amount: true }, _count: true }),
       this.prisma.$queryRaw`
-        SELECT sp.name, COUNT(b.id) as count, SUM(b.total_amount) as revenue
-        FROM bookings b JOIN service_packages sp ON b.service_id = sp.id JOIN payments p ON p.booking_id = b.id
-        WHERE p.status = 'SUCCEEDED' AND b.created_at BETWEEN ${start} AND ${end}
+        SELECT sp.name, COUNT(b.id) as count, SUM(b.totalAmount) as revenue
+        FROM bookings b JOIN service_packages sp ON b.serviceId = sp.id JOIN payments p ON p.bookingId = b.id
+        WHERE p.status = 'SUCCEEDED' AND b.createdAt BETWEEN ${start} AND ${end}
         GROUP BY sp.name ORDER BY revenue DESC
       `,
       this.prisma.$queryRaw`
-        SELECT u.first_name, u.last_name, COUNT(b.id) as jobs, SUM(b.total_amount) as revenue
-        FROM bookings b JOIN workers w ON b.worker_id = w.id JOIN users u ON w.user_id = u.id JOIN payments p ON p.booking_id = b.id
-        WHERE p.status = 'SUCCEEDED' AND b.created_at BETWEEN ${start} AND ${end}
+        SELECT u.firstName, u.lastName, COUNT(b.id) as jobs, SUM(b.totalAmount) as revenue
+        FROM bookings b JOIN workers w ON b.workerId = w.id JOIN users u ON w.userId = u.id JOIN payments p ON p.bookingId = b.id
+        WHERE p.status = 'SUCCEEDED' AND b.createdAt BETWEEN ${start} AND ${end}
         GROUP BY w.id ORDER BY revenue DESC
       `,
     ]);

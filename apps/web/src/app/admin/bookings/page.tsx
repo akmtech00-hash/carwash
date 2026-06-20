@@ -203,7 +203,7 @@ export default function AdminBookingsPage() {
             <div className="overflow-y-auto max-h-[60vh] p-4 space-y-2">
               {workers.filter((w: any) => w.user?.isActive).map((w: any) => (
                 <button key={w.id} onClick={() => handleAssign(w.id)} className="w-full text-left p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-cyan to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+                  <div className="w-10 h-10 bg-navy dark:bg-gray-700 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0">
                     {w.user?.profile?.firstName?.[0]}{w.user?.profile?.lastName?.[0]}
                   </div>
                   <div className="min-w-0">

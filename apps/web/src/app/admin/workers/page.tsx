@@ -83,7 +83,7 @@ export default function AdminWorkersPage() {
             {workers.map((w: any) => (
               <Link key={w.id} href={`/admin/workers/${w.id}`} className="card hover:shadow-md transition-shadow group">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center text-white font-bold shrink-0">
+                  <div className="w-12 h-12 bg-navy dark:bg-gray-700 rounded-xl flex items-center justify-center text-white font-semibold shrink-0">
                     {w.user?.profile?.firstName?.[0]}{w.user?.profile?.lastName?.[0]}
                   </div>
                   <div className="min-w-0 flex-1">
