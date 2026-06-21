@@ -27,6 +27,8 @@ export class RedisService implements OnModuleDestroy {
         connectTimeout: 3000,
       });
 
+      this.client.on('error', () => {});
+
       this.client.connect().then(() => {
         this.available = true;
         console.log('[Redis] Connected');
