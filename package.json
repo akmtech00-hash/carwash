@@ -7,12 +7,21 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build:api && npm run build:web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
     "build:api": "npm run build --workspace=apps/api",
     "build:web": "npm run build --workspace=apps/web",
+    "build": "npm run build:api && npm run build:web && ln -sf apps/web/.next .next",
     "start": "node server.js",
-    "postinstall": "npx prisma generate --schema=apps/api/prisma/schema.prisma"
-},
+    "postinstall": "npx prisma generate --schema=apps/api/prisma/schema.prisma",
+    "db:migrate": "npm run prisma:migrate --workspace=apps/api",
+    "db:seed": "npm run prisma:seed --workspace=apps/api",
+    "db:generate": "npm run prisma:generate --workspace=apps/api"
+  },
+  "dependencies": {
+    "http-proxy": "^1.18.1"
+  },
   "devDependencies": {
     "concurrently": "^9.1.2",
     "typescript": "^5.7.3"
