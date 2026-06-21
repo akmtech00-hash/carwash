@@ -4,8 +4,34 @@ const next = require('next');
 const { fork } = require('child_process');
 const path = require('path');
 const httpProxy = require('http-proxy');
+const fs = require('fs');
 
 process.env.NODE_ENV = 'production';
+
+function loadEnvFile(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return;
+    const content = fs.readFileSync(filePath, 'utf8');
+    content.split('\n').forEach(function (line) {
+      line = line.trim();
+      if (!line || line.startsWith('#')) return;
+      var idx = line.indexOf('=');
+      if (idx === -1) return;
+      var key = line.substring(0, idx).trim();
+      var val = line.substring(idx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) process.env[key] = val;
+    });
+  } catch (e) {
+    console.error('[ENV] Failed to load', filePath, e.message);
+  }
+}
+
+var apiEnvPath = path.join(__dirname, 'apps', 'api', '.env');
+loadEnvFile(apiEnvPath);
+console.log('[ENV] Loaded env from', apiEnvPath);
 
 const hostname = '0.0.0.0';
 const port = parseInt(process.env.PORT || '3000', 10);
