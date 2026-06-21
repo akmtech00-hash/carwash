@@ -210,7 +210,7 @@ export default function WorkerDashboardPage() {
                 <h2 className="font-semibold text-navy dark:text-white text-sm mb-3">Pending ({activeBookings.length})</h2>
                 <div className="space-y-3">
                   {activeBookings.map((booking) => (
-                    <div key={booking.id} className="card border-l-3 border-l-orange-400">
+                    <div key={booking.id} className="card border-l-[3px] border-l-orange-400">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
@@ -252,7 +252,7 @@ export default function WorkerDashboardPage() {
                 <h2 className="font-semibold text-navy dark:text-white text-sm mb-3">In Progress ({inProgressBookings.length})</h2>
                 <div className="space-y-3">
                   {inProgressBookings.map((booking) => (
-                    <div key={booking.id} className="card border-l-3 border-l-cyan">
+                    <div key={booking.id} className="card border-l-[3px] border-l-cyan">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">

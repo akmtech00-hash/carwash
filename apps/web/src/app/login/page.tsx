@@ -148,9 +148,7 @@ export default function LoginPage() {
                 <input type="checkbox" className="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-cyan focus:ring-cyan/20 transition-colors" />
                 <span className="text-gray-600 dark:text-gray-400 group-hover:text-navy dark:group-hover:text-white transition-colors">Remember me</span>
               </label>
-              <Link href="/forgot-password" className="text-cyan hover:text-cyan-dark font-medium transition-colors">
-                Forgot password?
-              </Link>
+              <span className="text-gray-400 dark:text-gray-600 text-sm">Forgot password?</span>
             </div>
 
             <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2 py-3.5">
@@ -159,7 +157,8 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Demo credentials */}
+          {/* Demo credentials - only in development */}
+          {process.env.NODE_ENV === 'development' && (
           <div className="mt-6 p-4 rounded-xl glass-subtle">
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Demo Credentials:</p>
             <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 dark:text-gray-300">
@@ -168,7 +167,7 @@ export default function LoginPage() {
               <div><span className="font-medium">Worker:</span> worker@demo.com</div>
             </div>
           </div>
-
+          )}
           <p className="text-center text-gray-500 dark:text-gray-400 mt-8">
             Don&apos;t have an account?{' '}
             <Link href="/register" className="text-cyan font-semibold hover:text-cyan-dark transition-colors">
