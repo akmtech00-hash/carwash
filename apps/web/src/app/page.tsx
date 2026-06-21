@@ -70,7 +70,7 @@ function HeroIllustration() {
               cy={60 + row * 40}
               r="1.5"
               fill="#00D4FF"
-              opacity={0.06 + Math.random() * 0.06}
+              opacity={0.06 + ((row * 8 + col) % 7) * 0.009}
             />
           ))
         )}
