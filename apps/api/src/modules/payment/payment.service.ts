@@ -7,8 +7,8 @@ import Razorpay from 'razorpay';
 
 @Injectable()
 export class PaymentService {
-  private stripe: Stripe;
-  private razorpay: Razorpay;
+  private stripe?: Stripe;
+  private razorpay?: Razorpay;
 
   constructor(
     private prisma: PrismaService,
