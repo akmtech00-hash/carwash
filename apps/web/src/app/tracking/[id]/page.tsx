@@ -11,32 +11,9 @@ import { io, Socket } from 'socket.io-client';
 import { MapPin, Clock, Phone, Star, Navigation, ArrowLeft } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
-const MapContainer = dynamic(() => import('react-leaflet').then(mod => mod.MapContainer), { ssr: false });
-const TileLayer = dynamic(() => import('react-leaflet').then(mod => mod.TileLayer), { ssr: false });
-const Marker = dynamic(() => import('react-leaflet').then(mod => mod.Marker), { ssr: false });
-const Popup = dynamic(() => import('react-leaflet').then(mod => mod.Popup), { ssr: false });
-
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
+const TrackingMap = dynamic(() => import('@/components/TrackingMap'), { ssr: false });
 
 export default function TrackingPage() {
-  const workerIcon = typeof window !== 'undefined' ? new L.Icon({
-    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
-    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }) : undefined;
-
-  const serviceIcon = typeof window !== 'undefined' ? new L.Icon({
-    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  }) : undefined;
   const params = useParams();
   const [booking, setBooking] = useState<any>(null);
   const [workerLocation, setWorkerLocation] = useState<{ lat: number; lng: number; eta: number; distance: number } | null>(null);
@@ -97,25 +74,13 @@ export default function TrackingPage() {
           {/* Map */}
           <div className="lg:col-span-2">
             <div className="card p-0 overflow-hidden h-[400px] sm:h-[500px]">
-              <MapContainer
-                center={[serviceLat, serviceLng]}
-                zoom={14}
-                style={{ height: '100%', width: '100%' }}
-                scrollWheelZoom={false}
-              >
-                <TileLayer
-                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                <Marker position={[serviceLat, serviceLng]} icon={serviceIcon}>
-                  <Popup>Service Location</Popup>
-                </Marker>
-                {workerLocation && (
-                  <Marker position={[workerLat, workerLng]} icon={workerIcon}>
-                    <Popup>Worker Location</Popup>
-                  </Marker>
-                )}
-              </MapContainer>
+              <TrackingMap
+                serviceLat={serviceLat}
+                serviceLng={serviceLng}
+                workerLat={workerLat}
+                workerLng={workerLng}
+                hasWorker={!!workerLocation}
+              />
             </div>
           </div>
 
