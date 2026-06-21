@@ -9,7 +9,9 @@ import api from '@/lib/api';
 import toast from 'react-hot-toast';
 import { ServicePackage, Vehicle, VehicleType } from '@/types';
 import { formatCurrency } from '@/lib/utils';
-import { Car, Calendar, MapPin, CreditCard, Loader2, Plus, CheckCircle } from 'lucide-react';
+import { Car, Calendar, MapPin, CreditCard, Loader2, Plus, CheckCircle, Tag } from 'lucide-react';
+import MapPicker from '@/components/MapPicker';
+import PaymentForm from '@/components/PaymentForm';
 
 const VEHICLE_ICONS: Record<string, string> = {
   SEDAN: '🚗', SUV: '🚙', HATCHBACK: '🚘', TRUCK: '🛻', VAN: '🚐', MOTORCYCLE: '🏍️', OTHER: '🚗',
@@ -43,6 +45,11 @@ function NewBookingForm() {
   const [lat, setLat] = useState(40.7128);
   const [lng, setLng] = useState(-74.006);
   const [notes, setNotes] = useState('');
+  const [couponCode, setCouponCode] = useState('');
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponError, setCouponError] = useState('');
+  const [validatingCoupon, setValidatingCoupon] = useState(false);
+  const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
 
   // New vehicle form
   const [newVehicle, setNewVehicle] = useState({
@@ -97,6 +104,7 @@ function NewBookingForm() {
         serviceLat: lat,
         serviceLng: lng,
         notes,
+        couponCode: couponCode || undefined,
       });
       toast.success('Booking created!');
       router.push(`/bookings/${data.id}`);
@@ -107,6 +115,23 @@ function NewBookingForm() {
   };
 
   const selectedServiceData = services.find((s) => s.id === selectedService);
+
+  const handleValidateCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setValidatingCoupon(true);
+    setCouponError('');
+    try {
+      const { data } = await api.post('/coupons/validate', { code: couponCode, amount: Number(selectedServiceData?.basePrice || 0) });
+      setCouponDiscount(Number(data.discount));
+      toast.success('Coupon applied!');
+    } catch (err: any) {
+      setCouponError(err?.response?.data?.message || 'Invalid coupon');
+      setCouponDiscount(0);
+    }
+    setValidatingCoupon(false);
+  };
+
+  const finalAmount = Math.max(0, Number(selectedServiceData?.basePrice || 0) - couponDiscount);
 
   const canProceed = () => {
     if (step === 0) return !!selectedService;
@@ -281,22 +306,23 @@ function NewBookingForm() {
                   onChange={(e) => setAddress(e.target.value)}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4 mt-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
-                  <input type="number" step="any" className="input-field" value={lat} onChange={(e) => setLat(parseFloat(e.target.value))} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
-                  <input type="number" step="any" className="input-field" value={lng} onChange={(e) => setLng(parseFloat(e.target.value))} />
-                </div>
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-3">Pin location on map</label>
+                <MapPicker
+                  initialLat={lat}
+                  initialLng={lng}
+                  onLocationSelect={(newLat, newLng, addr) => {
+                    setLat(newLat);
+                    setLng(newLng);
+                    if (addr && !address) setAddress(addr);
+                  }}
+                />
               </div>
-              <p className="text-xs text-gray-400 mt-2">Tip: Use Google Maps to find exact coordinates for accurate worker dispatch</p>
             </div>
           </div>
         )}
 
-        {/* Step 4: Confirm */}
+        {/* Step 4: Confirm & Pay */}
         {step === 4 && (
           <div className="space-y-4">
             <h2 className="text-xl font-bold text-navy">Confirm & Pay</h2>
@@ -307,12 +333,70 @@ function NewBookingForm() {
                 <div className="flex justify-between"><span className="text-gray-500">Vehicle</span><span className="font-medium">{vehicles.find((v) => v.id === selectedVehicle)?.year} {vehicles.find((v) => v.id === selectedVehicle)?.make}</span></div>
                 <div className="flex justify-between"><span className="text-gray-500">Date & Time</span><span className="font-medium">{scheduledDate} {scheduledTime}</span></div>
                 <div className="flex justify-between"><span className="text-gray-500">Address</span><span className="font-medium text-right max-w-[60%]">{address}</span></div>
-                <div className="border-t pt-3 flex justify-between text-lg">
-                  <span className="font-bold text-navy">Total</span>
-                  <span className="font-bold text-cyan">{formatCurrency(Number(selectedServiceData?.basePrice || 0))}</span>
+
+                {/* Coupon */}
+                <div className="border-t pt-3">
+                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Coupon Code</label>
+                  <div className="flex gap-2">
+                    <input
+                      className="input-field flex-1"
+                      placeholder="Enter code"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      disabled={couponDiscount > 0}
+                    />
+                    <button
+                      onClick={handleValidateCoupon}
+                      disabled={validatingCoupon || couponDiscount > 0 || !couponCode.trim()}
+                      className="btn-outline btn-sm flex items-center gap-1"
+                    >
+                      {validatingCoupon ? <Loader2 className="w-4 h-4 animate-spin" /> : <Tag className="w-4 h-4" />}
+                      Apply
+                    </button>
+                  </div>
+                  {couponError && <p className="text-error text-xs mt-1">{couponError}</p>}
+                  {couponDiscount > 0 && (
+                    <div className="flex items-center gap-2 mt-2 text-sm text-green-600">
+                      <CheckCircle className="w-4 h-4" />
+                      <span>Coupon applied! You save {formatCurrency(couponDiscount)}</span>
+                      <button onClick={() => { setCouponDiscount(0); setCouponCode(''); }} className="text-gray-400 hover:text-error ml-auto text-xs">Remove</button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="border-t pt-3 space-y-1">
+                  {couponDiscount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-500">Subtotal</span>
+                      <span className="line-through text-gray-400">{formatCurrency(Number(selectedServiceData?.basePrice || 0))}</span>
+                    </div>
+                  )}
+                  {couponDiscount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-green-600">Discount</span>
+                      <span className="text-green-600">-{formatCurrency(couponDiscount)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-lg pt-1">
+                    <span className="font-bold text-navy">Total</span>
+                    <span className="font-bold text-cyan">{formatCurrency(finalAmount)}</span>
+                  </div>
                 </div>
               </div>
             </div>
+
+            {/* Payment Form */}
+            {!createdBookingId && (
+              <div className="card">
+                <h3 className="font-semibold text-navy mb-3">Payment Details</h3>
+                <PaymentForm
+                  bookingId=""
+                  amount={finalAmount}
+                  onSuccess={() => {}}
+                  onError={(msg) => toast.error(msg)}
+                />
+              </div>
+            )}
           </div>
         )}
 

@@ -115,4 +115,41 @@ export class WorkerController {
   async getPerformance(@Param('id') id: string) {
     return this.workerService.getWorkerPerformance(id);
   }
+
+  @Get('payouts')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('WORKER')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get worker payouts' })
+  async getMyPayouts(@CurrentUser() user: any) {
+    const worker = await this.workerService.getWorkerByUserId(user.id);
+    return this.workerService.getWorkerPayouts(worker.id);
+  }
+
+  @Get('payouts/admin')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all worker payouts (admin)' })
+  async getAdminPayouts(@Query('page') page?: number, @Query('limit') limit?: number, @Query('status') status?: string) {
+    return this.workerService.getAdminPayouts(page || 1, limit || 20, status);
+  }
+
+  @Post('payouts')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a worker payout' })
+  async createPayout(@Body() body: { workerId: string; amount: number; periodStart: string; periodEnd: string; transactionRef?: string }) {
+    return this.workerService.createPayout(body.workerId, body);
+  }
+
+  @Patch('payouts/:id/status')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update payout status' })
+  async updatePayoutStatus(@Param('id') id: string, @Body() body: { status: string; transactionRef?: string }) {
+    return this.workerService.updatePayoutStatus(id, body.status, body.transactionRef);
+  }
 }

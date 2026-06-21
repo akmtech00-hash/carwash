@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import AuthGuard from '@/components/AuthGuard';
@@ -12,9 +12,10 @@ import { useAuthStore } from '@/stores/authStore';
 import { formatDate, formatCurrency } from '@/lib/utils';
 import {
   MapPin, Clock, CheckCircle, Phone, ToggleLeft, ToggleRight,
-  Navigation, Star, Briefcase, Car, RefreshCw, X, Wallet,
+  Navigation, Star, Briefcase, Car, RefreshCw, X, Wallet, Crosshair,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { io, Socket } from 'socket.io-client';
 
 interface WorkerBooking {
   id: string;
@@ -36,6 +37,9 @@ export default function WorkerDashboardPage() {
   const [isAvailable, setIsAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+  const socketRef = useRef<Socket | null>(null);
+  const watchIdRef = useRef<number | null>(null);
 
   useEffect(() => { fetchWorkerData(); }, []);
 
@@ -65,7 +69,13 @@ export default function WorkerDashboardPage() {
     try {
       await api.patch('/workers/availability', { isAvailable: !isAvailable });
       setIsAvailable(!isAvailable);
-      toast.success(isAvailable ? 'You are now offline' : 'You are now online');
+      if (!isAvailable) {
+        startGpsTracking();
+        toast.success('You are now online — GPS tracking active');
+      } else {
+        stopGpsTracking();
+        toast.success('You are now offline');
+      }
     } catch { toast.error('Failed to update availability'); }
   };
 
@@ -93,6 +103,38 @@ export default function WorkerDashboardPage() {
       fetchWorkerData();
     } catch { toast.error('Failed to update status'); }
   };
+
+  const startGpsTracking = () => {
+    if (!navigator.geolocation) return;
+    const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
+    socketRef.current = socket;
+
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        setGpsAccuracy(accuracy);
+        socket.emit('worker:location:update', { lat: latitude, lng: longitude, accuracy });
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    );
+  };
+
+  const stopGpsTracking = () => {
+    if (watchIdRef.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    if (socketRef.current) {
+      socketRef.current.disconnect();
+      socketRef.current = null;
+    }
+    setGpsAccuracy(null);
+  };
+
+  useEffect(() => {
+    return () => stopGpsTracking();
+  }, []);
 
   const activeBookings = bookings.filter(b => ['WORKER_ASSIGNED', 'CONFIRMED'].includes(b.status));
   const inProgressBookings = bookings.filter(b => ['WORKER_EN_ROUTE', 'WORKER_ARRIVED', 'IN_PROGRESS'].includes(b.status));
@@ -156,7 +198,13 @@ export default function WorkerDashboardPage() {
               ))}
             </div>
 
-            {/* Pending Bookings */}
+            {/* GPS Status */}
+            {isAvailable && gpsAccuracy !== null && (
+              <div className="flex items-center gap-2 mb-6 px-3 py-2 rounded-lg bg-green-50 dark:bg-green-900/20 text-sm text-green-700 dark:text-green-400">
+                <Crosshair className="w-4 h-4" />
+                <span>GPS active — accuracy: {Math.round(gpsAccuracy)}m</span>
+              </div>
+            )}
             {activeBookings.length > 0 && (
               <div className="mb-6">
                 <h2 className="font-semibold text-navy dark:text-white text-sm mb-3">Pending ({activeBookings.length})</h2>

@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { RedisService } from '../../common/redis/redis.service';
+import { ReferralService } from '../referral/referral.service';
+import { LoyaltyService } from '../loyalty/loyalty.service';
+import { NotificationService } from '../notification/notification.service';
 import { BookingStatus } from '@prisma/client';
 
 export class UpdateLocationDto {
@@ -16,6 +19,9 @@ export class WorkerService {
   constructor(
     private prisma: PrismaService,
     private redis: RedisService,
+    private referralService: ReferralService,
+    private loyaltyService: LoyaltyService,
+    private notificationService: NotificationService,
   ) {}
 
   async getWorkerByUserId(userId: string) {
@@ -134,7 +140,106 @@ export class WorkerService {
       _sum: { amount: true },
     });
 
-    return { earnings, totalEarnings: total._sum.amount || 0 };
+    const now = new Date();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay() + 1);
+    weekStart.setHours(0, 0, 0, 0);
+
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const [weekPayments, monthPayments] = await Promise.all([
+      this.prisma.payment.aggregate({
+        where: {
+          booking: { workerId, status: 'COMPLETED' },
+          status: 'SUCCEEDED',
+          createdAt: { gte: weekStart },
+        },
+        _sum: { amount: true },
+      }),
+      this.prisma.payment.aggregate({
+        where: {
+          booking: { workerId, status: 'COMPLETED' },
+          status: 'SUCCEEDED',
+          createdAt: { gte: monthStart },
+        },
+        _sum: { amount: true },
+      }),
+    ]);
+
+    const totalEarningsNum = Number(total._sum.amount || 0);
+    const completedJobs = await this.prisma.booking.count({
+      where: { workerId, status: 'COMPLETED' },
+    });
+
+    const payouts = await this.prisma.payout.findMany({
+      where: { workerId },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+
+    return {
+      earnings,
+      totalEarnings: totalEarningsNum,
+      thisWeek: Number(weekPayments._sum.amount || 0),
+      thisMonth: Number(monthPayments._sum.amount || 0),
+      averagePerJob: completedJobs > 0 ? totalEarningsNum / completedJobs : 0,
+      recentPayouts: payouts,
+    };
+  }
+
+  async getWorkerPayouts(workerId: string) {
+    return this.prisma.payout.findMany({
+      where: { workerId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async createPayout(workerId: string, dto: { amount: number; periodStart: string; periodEnd: string; transactionRef?: string }) {
+    const worker = await this.prisma.worker.findUnique({ where: { id: workerId } });
+    if (!worker) throw new NotFoundException('Worker not found');
+
+    return this.prisma.payout.create({
+      data: {
+        workerId,
+        amount: dto.amount,
+        periodStart: new Date(dto.periodStart),
+        periodEnd: new Date(dto.periodEnd),
+        transactionRef: dto.transactionRef,
+        status: 'PENDING',
+      },
+    });
+  }
+
+  async updatePayoutStatus(payoutId: string, status: string, transactionRef?: string) {
+    const payout = await this.prisma.payout.findUnique({ where: { id: payoutId } });
+    if (!payout) throw new NotFoundException('Payout not found');
+
+    const updateData: any = { status };
+    if (status === 'COMPLETED') updateData.paidAt = new Date();
+    if (transactionRef) updateData.transactionRef = transactionRef;
+
+    return this.prisma.payout.update({
+      where: { id: payoutId },
+      data: updateData,
+    });
+  }
+
+  async getAdminPayouts(page = 1, limit = 20, status?: string) {
+    const where: any = {};
+    if (status) where.status = status;
+
+    const [payouts, total] = await Promise.all([
+      this.prisma.payout.findMany({
+        where,
+        include: { worker: { include: { user: { include: { profile: true } } } } },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.payout.count({ where }),
+    ]);
+
+    return { payouts, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   async acceptBooking(workerId: string, bookingId: string) {
@@ -180,6 +285,22 @@ export class WorkerService {
         where: { id: workerId },
         data: { totalJobs: { increment: 1 } },
       });
+
+      // Award loyalty points (1 point per dollar)
+      const pointsToAward = Math.floor(Number(booking.totalAmount || 0));
+      if (pointsToAward > 0) {
+        this.loyaltyService.awardPoints(booking.customerId, pointsToAward, 'booking-completed', booking.id).catch(() => {});
+      }
+
+      // Complete referral reward if applicable (first booking from referred user)
+      this.referralService.completeReferralOnBooking(booking.customerId).catch(() => {});
+
+      // Send completion notification
+      this.notificationService.sendServiceCompleted(bookingId).catch(() => {});
+    }
+
+    if (status === 'WORKER_EN_ROUTE') {
+      this.notificationService.sendWorkerEnRoute(bookingId).catch(() => {});
     }
 
     const updated = await this.prisma.booking.update({ where: { id: bookingId }, data: updateData });
@@ -244,8 +365,8 @@ export class WorkerService {
       data: { bookingId, status: 'WORKER_ASSIGNED', changedBy: 'system' },
     });
 
-    // TODO: Send push notification to worker
-    // TODO: Start 60-second acceptance timer
+    // Notify customer that a worker was assigned
+    this.notificationService.sendWorkerAssigned(bookingId, `${bestWorker.first_name} ${bestWorker.last_name}`).catch(() => {});
 
     return { workerId: bestWorker.id, workerName: `${bestWorker.first_name} ${bestWorker.last_name}` };
   }

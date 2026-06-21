@@ -10,7 +10,8 @@ import {
   LayoutDashboard, Calendar, Users, Briefcase, CreditCard,
   Package, LogOut, Menu, Car, ChevronLeft, FileText, Settings,
   Layout, Layers, ArrowRightLeft, MessageSquareQuote, LayoutGrid,
-  BookOpen, HelpCircle, Newspaper, Sliders,
+  BookOpen, HelpCircle, Newspaper, Sliders, MapPin, Tag, TrendingUp, Camera,
+  Banknote,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -20,6 +21,10 @@ const NAV_ITEMS = [
   { label: 'Workers', href: '/admin/workers', icon: Briefcase },
   { label: 'Services', href: '/admin/services', icon: Package },
   { label: 'Payments', href: '/admin/payments', icon: CreditCard },
+  { label: 'Payouts', href: '/admin/payouts', icon: Banknote },
+  { label: 'Map', href: '/admin/map', icon: MapPin },
+  { label: 'Analytics', href: '/admin/analytics', icon: TrendingUp },
+  { label: 'Photos', href: '/admin/photos', icon: Camera },
 ];
 
 const CMS_ITEMS = [
@@ -31,6 +36,10 @@ const CMS_ITEMS = [
   { label: 'Pages', href: '/admin/content/pages', icon: BookOpen },
   { label: 'FAQ', href: '/admin/content/faq', icon: HelpCircle },
   { label: 'Blog', href: '/admin/content/blog', icon: Newspaper },
+  { label: 'Coupons', href: '/admin/content/coupons', icon: Tag },
+  { label: 'Reviews', href: '/admin/content/reviews', icon: MessageSquareQuote },
+  { label: 'Referrals', href: '/admin/content/referrals', icon: Users },
+  { label: 'Service Areas', href: '/admin/content/service-areas', icon: MapPin },
   { label: 'Settings', href: '/admin/content/settings', icon: Sliders },
 ];
 
