@@ -50,7 +50,10 @@ async function bootstrap() {
     app.setGlobalPrefix('api/v1');
 
     app.use(cookieParser());
-    app.use(helmet());
+    app.use(helmet({
+      crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }));
     app.use(compression());
 
     app.enableCors({
