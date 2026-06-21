@@ -15,14 +15,25 @@ export class PaymentService {
     private redis: RedisService,
     private configService: ConfigService,
   ) {
-    this.stripe = new Stripe(this.configService.get<string>('STRIPE_SECRET_KEY')!, {
-      apiVersion: '2024-12-18.acacia' as any,
-    });
+    const stripeKey = this.configService.get<string>('STRIPE_SECRET_KEY');
+    if (stripeKey && stripeKey !== 'sk_test_...' && stripeKey.startsWith('sk_')) {
+      this.stripe = new Stripe(stripeKey, {
+        apiVersion: '2024-12-18.acacia' as any,
+      });
+    } else {
+      console.warn('[PaymentService] Stripe not configured - Stripe payments disabled');
+    }
 
-    this.razorpay = new Razorpay({
-      key_id: this.configService.get<string>('RAZORPAY_KEY_ID')!,
-      key_secret: this.configService.get<string>('RAZORPAY_KEY_SECRET')!,
-    });
+    const razorpayId = this.configService.get<string>('RAZORPAY_KEY_ID');
+    const razorpaySecret = this.configService.get<string>('RAZORPAY_KEY_SECRET');
+    if (razorpayId && razorpayId !== 'rzp_test_...' && razorpaySecret && razorpaySecret !== '...') {
+      this.razorpay = new Razorpay({
+        key_id: razorpayId,
+        key_secret: razorpaySecret,
+      });
+    } else {
+      console.warn('[PaymentService] Razorpay not configured - Razorpay payments disabled');
+    }
   }
 
   async createPaymentIntent(bookingId: string, customerId: string) {
@@ -37,6 +48,8 @@ export class PaymentService {
     if (!['PENDING', 'CONFIRMED'].includes(booking.status)) {
       throw new BadRequestException('Cannot pay for booking in current status');
     }
+
+    if (!this.stripe) throw new BadRequestException('Stripe payment not configured');
 
     const paymentIntent = await this.stripe.paymentIntents.create({
       amount: Math.round(Number(booking.totalAmount) * 100),
@@ -78,6 +91,8 @@ export class PaymentService {
     if (!['PENDING', 'CONFIRMED'].includes(booking.status)) {
       throw new BadRequestException('Cannot pay for booking in current status');
     }
+
+    if (!this.razorpay) throw new BadRequestException('Razorpay payment not configured');
 
     const order = await this.razorpay.orders.create({
       amount: Math.round(Number(booking.totalAmount) * 100),
@@ -206,6 +221,7 @@ export class PaymentService {
     const refundAmount = amount || Number(payment.amount);
 
     if (payment.stripePaymentIntentId) {
+      if (!this.stripe) throw new BadRequestException('Stripe payment not configured');
       const refund = await this.stripe.refunds.create({
         payment_intent: payment.stripePaymentIntentId,
         amount: Math.round(refundAmount * 100),
