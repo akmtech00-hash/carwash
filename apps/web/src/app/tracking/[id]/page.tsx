@@ -32,7 +32,7 @@ export default function TrackingPage() {
   }, [params.id]);
 
   useEffect(() => {
-    const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
+    const socket = io(process.env.NEXT_PUBLIC_WS_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
     socket.on('connect', () => { socket.emit('join:booking', { bookingId: params.id }); });
     socket.on('booking:worker:location', (data) => { setWorkerLocation(data); });
     socket.on('booking:status:changed', (data) => { setStatus(data.status); });

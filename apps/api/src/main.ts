@@ -57,7 +57,11 @@ async function bootstrap() {
     app.use(compression());
 
     app.enableCors({
-      origin: configService.get('FRONTEND_URL', 'http://localhost:3000'),
+      origin: [
+        configService.get('FRONTEND_URL', 'http://localhost:3000'),
+        'https://carwash.tech-akm.com',
+        'http://localhost:3000',
+      ],
       credentials: true,
     });
 

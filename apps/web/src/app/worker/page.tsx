@@ -106,7 +106,7 @@ export default function WorkerDashboardPage() {
 
   const startGpsTracking = () => {
     if (!navigator.geolocation) return;
-    const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
+    const socket = io(process.env.NEXT_PUBLIC_WS_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
     socketRef.current = socket;
 
     watchIdRef.current = navigator.geolocation.watchPosition(

@@ -28,7 +28,7 @@ export default function AdminMapPage() {
   }, []);
 
   useEffect(() => {
-    const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
+    const socket = io(process.env.NEXT_PUBLIC_WS_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001', { withCredentials: true });
     socket.on('connect', () => { socket.emit('join:admin'); });
     socket.on('admin:worker:location', (data: { workerId: string; lat: number; lng: number }) => {
       handleWorkerUpdate(data.workerId, data.lat, data.lng);

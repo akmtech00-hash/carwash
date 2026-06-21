@@ -1,21 +1,21 @@
 module.exports = {
   apps: [
     {
-      name: 'carwash-api',
+      name: 'carwash-web',
       script: 'node',
-      args: 'dist/src/main.js',
-      cwd: './apps/api',
+      args: 'start-web.js',
+      cwd: '.',
       env: {
-        NODE_ENV: 'development',
+        NODE_ENV: 'production',
       },
     },
     {
-      name: 'carwash-web',
-      script: 'npx',
-      args: 'next dev -p 3000',
-      cwd: './apps/web',
+      name: 'carwash-api',
+      script: 'node',
+      args: 'start-api.js',
+      cwd: '.',
       env: {
-        NODE_ENV: 'development',
+        NODE_ENV: 'production',
       },
     },
   ],
