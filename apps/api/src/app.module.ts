@@ -17,12 +17,14 @@ import { LoyaltyModule } from './modules/loyalty/loyalty.module';
 import { RecurringBookingModule } from './modules/recurring/recurring.module';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
+import { SupabaseModule } from './common/supabase/supabase.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     RedisModule,
+    SupabaseModule,
     AuthModule,
     BookingModule,
     WorkerModule,

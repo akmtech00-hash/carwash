@@ -313,21 +313,21 @@ export class WorkerService {
   }
 
   async getAvailableWorkers(lat: number, lng: number, radiusKm: number = 15) {
-    // Haversine formula for distance in MySQL
+    // Haversine formula for distance in PostgreSQL
     const workers: any[] = await this.prisma.$queryRaw`
-      SELECT w.*, u.first_name, u.last_name, u.email,
+      SELECT w.*, u.firstName, u.lastName, u.email,
         (6371 * acos(
-          cos(radians(${lat})) * cos(radians(w.current_lat)) *
-          cos(radians(w.current_lng) - radians(${lng})) +
-          sin(radians(${lat})) * sin(radians(w.current_lat))
-        )) AS distance_km
+          cos(radians(${lat})) * cos(radians(w.currentLat)) *
+          cos(radians(w.currentLng) - radians(${lng})) +
+          sin(radians(${lat})) * sin(radians(w.currentLat))
+        )) AS distanceKm
       FROM workers w
-      JOIN users u ON w.user_id = u.id
-      WHERE w.is_available = true
-        AND w.current_lat IS NOT NULL
-        AND w.current_lng IS NOT NULL
-      HAVING distance_km <= ${radiusKm}
-      ORDER BY distance_km ASC, w.rating DESC
+      JOIN users u ON w.userId = u.id
+      WHERE w.isAvailable = true
+        AND w.currentLat IS NOT NULL
+        AND w.currentLng IS NOT NULL
+      HAVING distanceKm <= ${radiusKm}
+      ORDER BY distanceKm ASC, w.rating DESC
       LIMIT 10
     `;
 
@@ -347,7 +347,7 @@ export class WorkerService {
     // Score and pick best worker
     const scored = nearbyWorkers.map((w: any) => ({
       ...w,
-      score: (1 / (w.distance_km || 1)) * 0.6 + (w.rating || 5) * 0.12 + 0.1,
+      score: (1 / (w.distanceKm || 1)) * 0.6 + (w.rating || 5) * 0.12 + 0.1,
     }));
 
     scored.sort((a: any, b: any) => b.score - a.score);
