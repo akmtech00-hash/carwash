@@ -6,6 +6,41 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import * as fs from 'fs';
+import * as path from 'path';
+
+function loadDotEnv() {
+  try {
+    const envPath = path.join(process.cwd(), '.env');
+    if (!fs.existsSync(envPath)) {
+      console.warn('[ENV] No .env found at', envPath);
+      return;
+    }
+    const content = fs.readFileSync(envPath, 'utf8');
+    let count = 0;
+    content.split('\n').forEach((line) => {
+      line = line.trim();
+      if (!line || line.startsWith('#')) return;
+      const idx = line.indexOf('=');
+      if (idx === -1) return;
+      const key = line.substring(0, idx).trim();
+      let val = line.substring(idx + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key]) {
+        process.env[key] = val;
+        count++;
+      }
+    });
+    console.log('[ENV] Loaded', count, 'vars from', envPath);
+    console.log('[ENV] JWT_ACCESS_SECRET present:', !!process.env.JWT_ACCESS_SECRET);
+  } catch (e) {
+    console.error('[ENV] Failed to load .env:', (e as Error).message);
+  }
+}
+
+loadDotEnv();
 
 async function bootstrap() {
   try {
