@@ -10,9 +10,12 @@ export class SupabaseService implements OnModuleInit {
 
   onModuleInit() {
     const url = this.config.get<string>('SUPABASE_URL');
-    const key = this.config.get<string>('SUPABASE_SECRET_KEY') || this.config.get<string>('SUPABASE_PUBLISHABLE_KEY');
+    const key = this.config.get<string>('SUPABASE_API_KEY');
     if (url && key) {
       this._client = createClient(url, key);
+      console.log('[SUPABASE] Connected');
+    } else {
+      console.warn('[SUPABASE] Missing SUPABASE_URL or SUPABASE_API_KEY');
     }
   }
 
